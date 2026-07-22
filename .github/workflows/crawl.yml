@@ -2,8 +2,8 @@ name: Crawl contests every 30 minutes
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
-  workflow_dispatch: {} 
+    - cron: "*/30 * * * *" # 30분마다 실행 (UTC 기준)
+  workflow_dispatch: {} # 수동 실행 버튼도 사용 가능
 
 permissions:
   contents: write
@@ -13,11 +13,6 @@ permissions:
 jobs:
   crawl-and-deploy:
     runs-on: ubuntu-latest
-   
-    defaults:
-      run:
-        working-directory: contest-crawler
-        
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,18 +22,40 @@ jobs:
         with:
           node-version: "24" 
 
+      # [디버깅] 현재 파일들이 어느 폴더에 있는지 로그로 출력합니다.
+      - name: Find where files are
+        run: |
+          echo "=== 현재 위치 ==="
+          pwd
+          echo "=== 폴더 구조 ==="
+          ls -R
+
+      # package.json이 있는 곳을 알아서 찾아서 패키지를 설치합니다.
       - name: Install dependencies
-        run: npm install
+        run: |
+          TARGET_DIR=$(find . -name "package.json" -not -path "*/node_modules/*" -exec dirname {} \;)
+          echo "package.json 발견 위치: $TARGET_DIR"
+          cd $TARGET_DIR
+          npm install
 
-      - name: Run crawler
-        run: npm run crawl
-        # 💡 만약 크롤러 자체에 에러가 있다면 여기서 멈추고 로그를 보여주게 됩니다.
+      # 크롤러를 실행하고, 혹시 하위 폴더에 public이 생겼다면 최상위로 복사합니다.
+      - name: Run crawler & Gather artifact
+        run: |
+          TARGET_DIR=$(find . -name "package.json" -not -path "*/node_modules/*" -exec dirname {} \;)
+          cd $TARGET_DIR
+          npm run crawl
+          
+          # 하위 폴더(예: ./crawler/public)에 생성되었다면 최상위 ./public으로 이동
+          if [ "$TARGET_DIR" != "." ] && [ -d "$TARGET_DIR/public" ]; then
+            echo "하위 폴더의 public을 루트로 복사합니다."
+            cp -r $TARGET_DIR/public ./public
+          fi
 
-      # [안전장치] public 폴더가 정말로 안 만들어졌을 경우를 대비한 자동 생성 단계
-      - name: Ensure public directory exists
+      # 최종 점검: 최상위에 public 폴더가 없다면 빈 파일이라도 강제로 만듭니다.
+      - name: Final absolute assurance for public directory
         run: |
           if [ ! -d "public" ]; then
-            echo "⚠️ 경고: 크롤러가 public 폴더를 생성하지 못했습니다. 강제 생성합니다."
+            echo "⚠️ 경고: 여전히 public 폴더가 없습니다. 강제 생성합니다."
             mkdir -p public
           fi
           if [ ! -f "public/index.html" ]; then
@@ -49,3 +66,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
