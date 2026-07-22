@@ -13,11 +13,11 @@ permissions:
 jobs:
   crawl-and-deploy:
     runs-on: ubuntu-latest
-    # 💡 아래 설정을 추가하여 모든 명령어가 해당 폴더 안에서 실행되도록 합니다.
+   
     defaults:
       run:
-        working-directory: ./crawler # 👈 실제 package.json이 있는 폴더명으로 변경하세요.
-    
+        working-directory: contest-crawler
+        
     steps:
       - name: Checkout
         uses: actions/checkout@v4
