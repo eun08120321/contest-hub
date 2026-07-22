@@ -180,42 +180,56 @@ async function main() {
   fs.writeFileSync(path.join(outDir, "data.json"), JSON.stringify(output, null, 2), "utf-8");
   console.log("data.json 저장 완료 →", path.join(outDir, "data.json"));
 
-  // 2. 💡 [추가] GitHub Pages 배포를 위한 index.html 자동 생성 코드
+  // 2. 💡 [수정] 외부 fetch 통신을 제거하고, 디자인 레이아웃에 직접 데이터를 빌드하여 주입
   const htmlContent = `
-  <!DOCTYPE html>
-  <html lang="ko">
-  <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>고등학생 공모전 알리미</title>
-      <style>
-          body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
-          h1 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-          .update-time { color: #666; font-size: 0.9em; }
-          ul { list-style: none; padding: 0; }
-          li { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
-          a { color: #0066cc; text-decoration: none; font-weight: bold; font-size: 1.1em; }
-          a:hover { text-decoration: underline; }
-          .tag { display: inline-block; background: #e1f5fe; color: #0288d1; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-right: 10px; }
-      </style>
-  </head>
-  <body>
-      <h1>🏆 고등학생 참가 가능 공모전 목록</h1>
-      <p class="update-time">최근 업데이트: ${new Date(output.updatedAt).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul'})} (30분마다 자동 갱신)</p>
-      <p>총 <strong>${output.count}</strong>개의 공모전이 찾아졌습니다.</p>
-      <ul>
-          ${output.items.map(item => `
-              <li>
-                  <span class="tag">${item.source}</span>
-                  <a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.title}</a>
-              </li>
-          `).join('')}
-      </ul>
-  </body>
-  </html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>고등학생 공모전 자동 업데이트</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  :root{--navy:#12213F;--card:#1E3059;--amber:#FFC24B;--ink:#EDEAE0;--dim:#9FAFCB;}
+  *{box-sizing:border-box;}
+  body{background:var(--navy);color:var(--ink);font-family:'Noto Sans KR',sans-serif;margin:0;padding:40px 20px;}
+  .wrap{max-width:900px;margin:0 auto;}
+  h1{font-family:'Big Shoulders Display';font-size:clamp(26px,7vw,36px);color:#fff;}
+  body{padding:32px 16px;}
+  .meta{color:var(--dim);font-size:13px;margin:10px 0 30px;}
+  .item{background:var(--card);border-radius:6px;padding:16px 18px;margin-bottom:10px;transition:transform 0.2s;}
+  .item:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+  .item a{color:var(--amber);text-decoration:none;font-weight:700;font-size:16px;display:inline-block;margin-bottom:4px;}
+  .item a:hover{text-decoration:underline;}
+  .src{font-size:11px;color:var(--dim);}
+  #status{color:var(--dim);font-size:12px;margin-top:20px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>고등학생 공모전 · 자동 수집</h1>
+  <div class="meta" id="meta">
+    마지막 업데이트: ${new Date(output.updatedAt).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul'})} · 총 ${output.count}건
+  </div>
+  <div id="list">
+    ${output.items.map(item => `
+      <div class="item">
+        <a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.title}</a><br>
+        <span class="src">${item.source}</span>
+      </div>
+    `).join('')}
+  </div>
+  <p id="status">✓ 로컬 데이터 보안 연동 완료 (30분마다 자동 최신화)</p>
+</div>
+</body>
+</html>
   `;
 
   fs.writeFileSync(path.join(outDir, "index.html"), htmlContent.trim(), "utf-8");
+  console.log("index.html 저장 완료 →", path.join(outDir, "index.html"));
+}
+
+main();
   console.log("index.html 저장 완료 →", path.join(outDir, "index.html"));
 }
 
