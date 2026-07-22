@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>고등학생 공모전 자동 업데이트</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#12213F;--card:#1E3059;--amber:#FFC24B;--ink:#EDEAE0;--dim:#9FAFCB;}
+  *{box-sizing:border-box;}
+  body{background:var(--navy);color:var(--ink);font-family:'Noto Sans KR',sans-serif;margin:0;padding:40px 20px;}
+  .wrap{max-width:900px;margin:0 auto;}
+  h1{font-family:'Big Shoulders Display';font-size:clamp(26px,7vw,36px);color:#fff;}
+  body{padding:32px 16px;}
+  .meta{color:var(--dim);font-size:13px;margin:10px 0 30px;}
+  .item{background:var(--card);border-radius:6px;padding:16px 18px;margin-bottom:10px;}
+  .item a{color:var(--amber);text-decoration:none;font-weight:700;}
+  .src{font-size:11px;color:var(--dim);}
+  #status{color:var(--dim);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>고등학생 공모전 · 자동 수집</h1>
+  <div class="meta" id="meta">불러오는 중...</div>
+  <div id="list"></div>
+  <p id="status"></p>
+</div>
+<script>
+fetch('./data.json?_=' + Date.now())
+  .then(r => r.json())
+  .then(data => {
+    document.getElementById('meta').textContent =
+      `마지막 업데이트: ${new Date(data.updatedAt).toLocaleString('ko-KR')} · 총 ${data.count}건`;
+    const list = document.getElementById('list');
+    data.items.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'item';
+      el.innerHTML = `<a href="${item.url}" target="_blank">${item.title}</a><br><span class="src">${item.source}</span>`;
+      list.appendChild(el);
+    });
+  })
+  .catch(err => {
+    document.getElementById('status').textContent = '데이터를 불러오지 못했습니다. crawl.js가 아직 실행되지 않았을 수 있습니다.';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "highschool-contest-crawler",
+  "version": "1.0.0",
+  "description": "고등학생 참가 가능 공모전을 국내외 사이트에서 모아 30분마다 자동 업데이트하는 크롤러",
+  "main": "src/crawl.js",
+  "scripts": {
+    "crawl": "node src/crawl.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.4",
+    "cheerio": "^1.0.0"
+  }
+}
