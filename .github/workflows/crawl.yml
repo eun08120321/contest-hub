@@ -1,0 +1,38 @@
+name: Crawl contests every 30 minutes
+
+on:
+  schedule:
+    - cron: "*/30 * * * *" # 30분마다 실행 (UTC 기준)
+  workflow_dispatch: {} # 수동 실행 버튼도 사용 가능
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  crawl-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run crawler
+        run: npm run crawl
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
