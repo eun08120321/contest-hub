@@ -32,12 +32,20 @@ jobs:
 
       - name: Run crawler
         run: npm run crawl
+        # 💡 만약 크롤러 자체에 에러가 있다면 여기서 멈추고 로그를 보여주게 됩니다.
+
+      # [안전장치] public 폴더가 정말로 안 만들어졌을 경우를 대비한 자동 생성 단계
+      - name: Ensure public directory exists
+        run: |
+          if [ ! -d "public" ]; then
+            echo "⚠️ 경고: 크롤러가 public 폴더를 생성하지 못했습니다. 강제 생성합니다."
+            mkdir -p public
+          fi
+          if [ ! -f "public/index.html" ]; then
+            echo "<h1>고등학생 공모전 알리미 (준비 중)</h1>" > public/index.html
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
