@@ -175,9 +175,48 @@ async function main() {
 
   const outDir = path.join(__dirname, "..", "public");
   fs.mkdirSync(outDir, { recursive: true });
+  
+  // 1. 기존 json 저장 코드
   fs.writeFileSync(path.join(outDir, "data.json"), JSON.stringify(output, null, 2), "utf-8");
-
   console.log("data.json 저장 완료 →", path.join(outDir, "data.json"));
+
+  // 2. 💡 [추가] GitHub Pages 배포를 위한 index.html 자동 생성 코드
+  const htmlContent = `
+  <!DOCTYPE html>
+  <html lang="ko">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>고등학생 공모전 알리미</title>
+      <style>
+          body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+          h1 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+          .update-time { color: #666; font-size: 0.9em; }
+          ul { list-style: none; padding: 0; }
+          li { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+          a { color: #0066cc; text-decoration: none; font-weight: bold; font-size: 1.1em; }
+          a:hover { text-decoration: underline; }
+          .tag { display: inline-block; background: #e1f5fe; color: #0288d1; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-right: 10px; }
+      </style>
+  </head>
+  <body>
+      <h1>🏆 고등학생 참가 가능 공모전 목록</h1>
+      <p class="update-time">최근 업데이트: ${new Date(output.updatedAt).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul'})} (30분마다 자동 갱신)</p>
+      <p>총 <strong>${output.count}</strong>개의 공모전이 찾아졌습니다.</p>
+      <ul>
+          ${output.items.map(item => `
+              <li>
+                  <span class="tag">${item.source}</span>
+                  <a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.title}</a>
+              </li>
+          `).join('')}
+      </ul>
+  </body>
+  </html>
+  `;
+
+  fs.writeFileSync(path.join(outDir, "index.html"), htmlContent.trim(), "utf-8");
+  console.log("index.html 저장 완료 →", path.join(outDir, "index.html"));
 }
 
 main();
