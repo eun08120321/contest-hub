@@ -2,8 +2,8 @@ name: Crawl contests every 30 minutes
 
 on:
   schedule:
-    - cron: "*/30 * * * *" # 30분마다 실행 (UTC 기준)
-  workflow_dispatch: {} # 수동 실행 버튼도 사용 가능
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {} 
 
 permissions:
   contents: write
